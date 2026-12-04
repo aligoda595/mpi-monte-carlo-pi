@@ -1,34 +1,39 @@
-﻿# Distributed Monte Carlo Pi Estimation using MPI
+# Distributed Monte Carlo Pi Estimation (MPI)
 
-A distributed high-performance computing capstone project implementing Monte Carlo estimation of Pi using Python, NumPy, and MPI (mpi4py / OpenMPI), complete with an Oracle serial baseline, multi-process benchmarking, and statistical RNG correlation debugging.
+Repository: https://github.com/aligoda595/mpi-monte-carlo-pi
 
-## 1. Mathematical Formulation
-Random points (x, y) are uniformly sampled inside [-1, 1] x [-1, 1] (area 4). The fraction of points falling inside the inscribed unit circle (x^2 + y^2 <= 1, area Pi) approximates Pi / 4:
+## Overview
+This project estimates $\pi$ using uniform random sampling inside $[-1, 1]^2$ and checking points inside the unit circle ($x^2 + y^2 \le 1$), where $\pi \approx 4 \times \frac{N_{\text{inside}}}{N_{\text{total}}}$.
 
-Pi approx 4 * (N_inside / N_total)
+Work is distributed across MPI ranks using sample partitioning (`base_n` + remainder across first `rem` ranks), batched `NumPy` generation (`batch_size = 5,000,000`), and reduction via `MPI.SUM`.
 
-## 2. Repository Structure
-* mc_pi_mpi.py - Serial Oracle baseline and distributed MPI implementation.
-* hostfile - Cluster/node slot configuration for mpirun.
+## Repository Structure
+- `src/serial/serial_pi.py`: Single-process serial baseline (`E1`).
+- `src/distributed/mc_pi_mpi.py`: Distributed MPI implementation with `--mode good` and `--mode buggy`.
+- `tests/test_correctness.py`: Correctness check comparing MPI against Serial baseline (`E2`).
+- `benchmarks/run_benchmarks.py`: Multi-worker timing, speedup, efficiency, CSV export, and speedup chart (`E3`, `E4`).
+- `Dockerfile` & `docker-compose.yml`: Containerized environment and MPI execution.
+- `data/` & `docs/`: Data notes, documentation, slides, and artifacts.
+- `CONTRIBUTIONS.md`: Team roles and responsibilities.
 
-## 3. How to Run
-Run with 4 MPI ranks on 40,000,000 samples:
-mpirun --hostfile hostfile -np 4 python3 mc_pi_mpi.py -n 40000000
+## Running the Project
+- Serial baseline:
+  ```bash
+  python src/serial/serial_pi.py -n 40000000
+  ```
+- MPI distributed run:
+  ```bash
+  mpiexec -n 4 python src/distributed/mc_pi_mpi.py -n 40000000 --mode good
+  ```
+- Correctness check:
+  ```bash
+  mpiexec -n 1 python tests/test_correctness.py -n 40000000 --mode good
+  ```
+- Benchmarks & Speedup chart:
+  ```bash
+  python benchmarks/run_benchmarks.py
+  ```
 
-## 4. Correctness Verification (Oracle Check, N = 40,000,000)
-* Serial Oracle Pi: 3.14159660 (Hits: 31,415,966)
-* MPI (np=1) Pi: 3.14159660 (Hits: 31,415,966)
-* Absolute Difference: 0.00000000
-
-## 5. Performance Benchmark Results (N = 40,000,000)
-
-| Execution Mode | MPI Ranks (-np) | Estimated Pi | Circle Hits | Execution Time (s) | Speedup vs. Serial |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Serial (Oracle) | 1 | 3.14159660 | 31,415,966 | 0.4523s | 1.00x |
-| MPI Distributed | 1 | 3.14159660 | 31,415,966 | 0.3777s | 1.20x |
-| MPI Distributed | 2 | 3.14170050 | 31,417,005 | 0.2700s | 1.68x |
-| MPI Distributed | 4 | 3.14139840 | 31,413,984 | 0.1746s | 2.59x |
-
-## 6. Real Bug Found & Fixed with Evidence
-* Bug (--mode buggy): Using the same static seed=42 across all 4 MPI ranks caused every process to generate identical random numbers (Hits = 15,710,620 = 4 * 3,927,655, Pi = 3.14212400).
-* Fix (--mode good): Used np.random.SeedSequence([seed, rank]) so each rank gets an independent stream (Hits = 15,707,282, Pi = 3.14145640).
+## Failure Log (`E5`): Shared RNG Seed vs. Independent Streams
+- **Issue (`--mode buggy`):** Passing the same `seed` to every MPI rank caused identical random sequences across ranks, producing a multiple of the rank count for hits on 20,000,000 samples across 4 ranks (`Hits = 15,710,620`, $\pi = 3.14212400$).
+- **Fix (`--mode good`):** Using `np.random.SeedSequence([seed, rank])` gives each rank an independent RNG stream (`Hits = 15,707,282`, $\pi = 3.14145640$).

@@ -1,0 +1,7 @@
+services:
+  mpi-cluster:
+    build: .
+    container_name: mc_pi_mpi_cluster
+    volumes:
+      - .:/app
+    command: mpiexec --allow-run-as-root -n 4 python src/distributed/mc_pi_mpi.py -n 40000000 --mode good
