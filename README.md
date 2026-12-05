@@ -37,3 +37,11 @@ Work is distributed across MPI ranks using sample partitioning (`base_n` + remai
 ## Failure Log (`E5`): Shared RNG Seed vs. Independent Streams
 - **Issue (`--mode buggy`):** Passing the same `seed` to every MPI rank caused identical random sequences across ranks, producing a multiple of the rank count for hits on 20,000,000 samples across 4 ranks (`Hits = 15,710,620`, $\pi = 3.14212400$).
 - **Fix (`--mode good`):** Using `np.random.SeedSequence([seed, rank])` gives each rank an independent RNG stream (`Hits = 15,707,282`, $\pi = 3.14145640$).
+## Our Extension: Distributed European Call Option Pricing
+
+To demonstrate the versatility of parallel Monte Carlo methods beyond estimating $\pi$, we extended the MPI cluster to price **European Call Options** under the Black-Scholes geometric Brownian motion model (`src/distributed/extension_option_pricing.py`).
+
+- **How it works:** Each MPI rank simulates an independent batch of asset price paths $S_T = S_0 \exp\left((r - \frac{1}{2}\sigma^2)T + \sigma\sqrt{T}Z\right)$ using independent RNG streams (`SeedSequence`), computes the discounted payoff $e^{-rT}\max(S_T - K, 0)$, and aggregates the results via `MPI.COMM_WORLD.reduce` to estimate the option fair value and standard error.
+- **How to run:**
+  ```bash
+  docker compose run --rm mpi-cluster mpiexec --allow-run-as-root -n 4 python3 src/distributed/extension_option_pricing.py
