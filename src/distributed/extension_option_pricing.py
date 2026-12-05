@@ -1,3 +1,4 @@
+# Extension: Distributed European Call Option Pricing (Monte Carlo + MPI)
 import argparse
 import math
 import time
