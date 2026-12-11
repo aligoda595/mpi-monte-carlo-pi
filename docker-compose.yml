@@ -1,3 +1,4 @@
+# Containerized MPI cluster setup by @M7mdehab207
 services:
   mpi-cluster:
     build: .
@@ -5,3 +6,4 @@ services:
     volumes:
       - .:/app
     command: mpiexec --allow-run-as-root -n 4 python src/distributed/mc_pi_mpi.py -n 40000000 --mode good
+    
