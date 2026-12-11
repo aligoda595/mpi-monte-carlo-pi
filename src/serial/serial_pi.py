@@ -1,3 +1,5 @@
+# Serial baseline implementation by @amerefat-debug
+```[span_10](start_span)[span_10](end_span)
 import argparse
 import time
 import numpy as np
