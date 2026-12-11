@@ -3,8 +3,6 @@
 import argparse
 import time
 import numpy as np
-
-
 def serial_monte_carlo_pi(num_samples: int, seed: int = 42, batch_size: int = 5_000_000):
     t0 = time.perf_counter()
     rng = np.random.default_rng(seed)
