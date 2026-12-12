@@ -41,7 +41,11 @@ Work is distributed across MPI ranks using sample partitioning (`base_n` + remai
 
 To demonstrate the versatility of parallel Monte Carlo methods beyond estimating $\pi$, we extended the MPI cluster to price **European Call Options** under the Black-Scholes geometric Brownian motion model (`src/distributed/extension_option_pricing.py`).
 
-- **How it works:** Each MPI rank simulates an independent batch of asset price paths $S_T = S_0 \exp\left((r - \frac{1}{2}\sigma^2)T + \sigma\sqrt{T}Z\right)$ using independent RNG streams (`SeedSequence`), computes the discounted payoff $e^{-rT}\max(S_T - K, 0)$, and aggregates the results via `MPI.COMM_WORLD.reduce` to estimate the option fair value and standard error.
+- **How it works:** Each MPI rank simulates an independent batch of asset price paths $S_T = S_0 \exp\left((r - \frac{1}
+- {2}\sigma^2)T + \sigma\sqrt{T}Z\right)$ using independent RNG streams (`SeedSequence`), computes the discounted payoff $e^{-rT}\max(S_T - K, 0)$, and aggregates the results via `MPI.COMM_WORLD.reduce` to estimate the option fair value and standard error.
 - **How to run:**
   ```bash
   docker compose run --rm mpi-cluster mpiexec --allow-run-as-root -n 4 python3 src/distributed/extension_option_pricing.py
+
+## Demo & Showcase
+- **Documentation & Demo (`@adhamaboelezz793-cell`):** Project documentation review, demo walkthrough, and LinkedIn showcase.
