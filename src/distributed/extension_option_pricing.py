@@ -1,3 +1,4 @@
+# Option pricing MPI extension by @adhamaboelezz793-cell
 # Extension: Distributed European Call Option Pricing (Monte Carlo + MPI)
 import argparse
 import math
